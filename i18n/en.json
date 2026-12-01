@@ -1,0 +1,8 @@
+{
+  "new": "New game",
+  "life": "Life %1 / 5",
+  "score": "Score %1",
+  "keys": "Arrows to select \u00b7 Enter / Space to add 1 \u00b7 Esc to close",
+  "won": "You reached 10!",
+  "lost": "Game over \u00b7 Out of life"
+}

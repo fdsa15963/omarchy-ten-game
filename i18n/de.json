@@ -1,0 +1,8 @@
+{
+  "new": "Neues Spiel",
+  "life": "Leben %1 / 5",
+  "score": "Punkte %1",
+  "keys": "Pfeiltasten zum Auswählen · Enter oder Leertaste für +1 · Esc zum Schließen",
+  "won": "Du hast 10 erreicht!",
+  "lost": "Spiel vorbei · Keine Leben mehr"
+}

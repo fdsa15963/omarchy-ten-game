@@ -1,0 +1,8 @@
+{
+  "new": "Nueva partida",
+  "life": "Vidas %1 / 5",
+  "score": "Puntos %1",
+  "keys": "Flechas para elegir · Enter o Espacio para sumar 1 · Esc para cerrar",
+  "won": "¡Llegaste a 10!",
+  "lost": "Fin de la partida · Sin vidas"
+}

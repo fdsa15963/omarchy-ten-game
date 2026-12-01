@@ -1,0 +1,8 @@
+{
+  "new": "Novo jogo",
+  "life": "Vidas %1 / 5",
+  "score": "Pontos %1",
+  "keys": "Setas para escolher · Enter ou Espaço para somar 1 · Esc para fechar",
+  "won": "Você chegou a 10!",
+  "lost": "Fim de jogo · Sem vidas"
+}

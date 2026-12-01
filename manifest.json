@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.fdsa15963.ten-game",
+  "name": "Ten Game",
+  "version": "1.1.11",
+  "author": "MRXL",
+  "description": "Merge connected numbers to reach 10.",
+  "kinds": ["bar-widget"],
+  "entryPoints": {"barWidget": "BarWidget.qml"},
+  "barWidget": {
+    "displayName": "Ten Game",
+    "category": "Fun",
+    "defaultSection": "right",
+    "allowMultiple": false
+  }
+}
