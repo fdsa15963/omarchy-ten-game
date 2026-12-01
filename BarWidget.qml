@@ -406,7 +406,7 @@ Ui.Panel {
                 Label {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
-                    color: Commons.Color.muted
+                    color: Commons.Color.popups.text
                     text: strings.t("keys")
                 }
             }

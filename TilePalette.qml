@@ -22,11 +22,40 @@ Item {
     readonly property var fills: {
         const result = hues.map((hue, index) =>
             blend(index === 9 ? Qt.lighter(hue, 1.20) : hue, strengths[index]))
-        const alternatives = [colors.yellow || colors.color3, hues[3], hues[7], hues[8],
-                              "#e5bc55", "#55b8dc", "#d876b1", "#72bd83", "#ed7765"]
-        result[5] = distinguish(result[5], strengths[5], [result[4]], alternatives)
-        result[6] = distinguish(result[6], strengths[6], [result[4], result[5]], alternatives)
-        return result
+        const alternatives = [colors.yellow || colors.color3, ...hues.slice(3, 9),
+                              "#e5bc55", "#55b8dc", "#d876b1", "#72bd83", "#ed7765",
+                              "#817ce0", "#40b9a6", "#e99a55", "#bf5d7f", "#a3b35a",
+                              "#5699e7", "#d78de1", "#a87558", "#69b651"]
+        for (let step = 0; step < 24; step++)
+            alternatives.push(Qt.hsla(step / 24, 0.65, 0.60, 1))
+        return assignBrightColors(result, alternatives.filter(hue => !!hue))
+    }
+
+    function assignBrightColors(fills, alternatives) {
+        const candidates = fills.map((fill, index) =>
+            [fill, ...alternatives.map(hue => blend(hue, strengths[index]))])
+        const chosen = [fills[9]]
+        let budget = 4000
+
+        // Backtrack when an early choice leaves no distinct color for a later tile.
+        function assign(index) {
+            if (index === 9) return true
+            if (--budget < 0) return false
+            for (const candidate of candidates[index]) {
+                if (chosen.some(other => separationFrom(candidate, other) < 0)) continue
+                chosen.push(candidate)
+                if (assign(index + 1)) return true
+                chosen.pop()
+                if (budget < 0) return false
+            }
+            return false
+        }
+
+        if (!assign(3)) {
+            for (let index = 3; index < 9; index++)
+                chosen.push(bestSeparated(candidates[index], chosen))
+        }
+        return [...fills.slice(0, 3), ...chosen.slice(1), chosen[0]]
     }
 
     function swatch(value) {
@@ -38,27 +67,26 @@ Item {
                        Commons.Util.alpha(hue, strength))
     }
 
-    function distinguish(fill, strength, neighbors, alternatives) {
-        const threshold = 0.23
-        let best = fill
-        let bestDistance = Math.min(...neighbors.map(other => distance(fill, other)))
-        if (bestDistance >= threshold) return best
-
-        for (const hue of alternatives) {
-            if (!hue) continue
-            const candidate = blend(hue, strength)
-            const separation = Math.min(...neighbors.map(other => distance(candidate, other)))
-            if (separation >= threshold) return candidate
-            if (separation > bestDistance) {
+    function bestSeparated(candidates, chosen) {
+        let best = candidates[0]
+        let bestMargin = -Infinity
+        for (const candidate of candidates) {
+            const margin = Math.min(...chosen.map(other => separationFrom(candidate, other)))
+            if (margin >= 0) return candidate
+            if (margin > bestMargin) {
                 best = candidate
-                bestDistance = separation
+                bestMargin = margin
             }
         }
         return best
     }
 
-    function distance(a, b) {
-        return Math.hypot(a.r - b.r, a.g - b.g, a.b - b.b)
+    function separationFrom(fill, other) {
+        const colorMargin = Math.hypot(fill.r - other.r, fill.g - other.g, fill.b - other.b) - 0.23
+        if (fill.hslSaturation < 0.12 || other.hslSaturation < 0.12)
+            return colorMargin
+        const gap = Math.abs(fill.hslHue - other.hslHue)
+        return Math.min(colorMargin, Math.min(gap, 1 - gap) - 42 / 360)
     }
 
     function reload() { themeFile.reload() }

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "io.github.fdsa15963.ten-game",
   "name": "Ten Game",
-  "version": "1.1.11",
+  "version": "1.1.12",
   "author": "MRXL",
   "description": "Merge connected numbers to reach 10.",
   "kinds": ["bar-widget"],
