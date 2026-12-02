@@ -22,14 +22,14 @@ function randomTile(level, random) {
     return Math.floor(random() * (level >= 7 ? 6 : 5)) + 1
 }
 
-function start(random = Math.random) {
+function start(random = Math.random, mode = "classic") {
     const board = []
     for (let i = 0; i < size * size; i++) {
         board.push(randomTile(5, random))
         while (connected(board, i).length >= 3)
             board[i] = board[i] % 5 + 1
     }
-    return { board: board, life: maxLife, score: 0, steps: 0, level: 5, result: "" }
+    return { board: board, life: maxLife, score: 0, steps: 0, level: 5, result: "", mode: mode }
 }
 
 function refill(board, level, random) {
@@ -52,11 +52,27 @@ function refill(board, level, random) {
     return movements
 }
 
+function canRaise(mode, value) {
+    return mode === "breakthrough" || value < (mode === "endless" ? 10 : 9)
+}
+
+function validState(state, mode) {
+    return state && state.mode === mode && Array.isArray(state.board) &&
+        state.board.length === size * size &&
+        state.board.every(value => Number.isSafeInteger(value) && value > 0) &&
+        Number.isInteger(state.life) && state.life >= 0 && state.life <= maxLife &&
+        Number.isFinite(state.score) && state.score >= 0 &&
+        Number.isSafeInteger(state.steps) && state.steps >= 0 &&
+        Number.isSafeInteger(state.level) && state.level >= 5 &&
+        ["", "won", "lost", "full"].includes(state.result)
+}
+
 function play(state, cell, random = Math.random, frames = []) {
     if (state.result || !Number.isInteger(cell) || cell < 0 ||
-            cell >= state.board.length || state.board[cell] >= 9)
+            cell >= state.board.length || !canRaise(state.mode, state.board[cell]))
         return state
 
+    const mode = state.mode || "classic"
     const board = state.board.slice()
     let life = state.life - 1
     let score = state.score
@@ -66,8 +82,7 @@ function play(state, cell, random = Math.random, frames = []) {
 
     let group = connected(board, cell)
     const merged = group.length >= 3
-    // Match the web game's cascade limit, with an immediate finish at 10.
-    for (let count = 0; group.length >= 3 && count < 52; count++) {
+    for (let count = 0; group.length >= 3 && count < 52 && (mode !== "endless" || board[group[0]] < 10); count++) {
         const target = group[0]
         const value = board[target]
         const points = group.length * value
@@ -94,7 +109,7 @@ function play(state, cell, random = Math.random, frames = []) {
             score: score,
             points: points
         })
-        if (value === 9) {
+        if (mode === "classic" && value === 9) {
             result = "won"
             score += board.reduce((sum, tile) => sum + tile, 0)
             break
@@ -102,18 +117,25 @@ function play(state, cell, random = Math.random, frames = []) {
         group = []
         for (let next = 0; next < board.length; next++) {
             const candidate = connected(board, next)
-            if (candidate.length >= 3) {
+            if (candidate.length >= 3 && (mode !== "endless" || board[next] < 10)) {
                 group = candidate
                 break
             }
         }
     }
 
-    if (merged) level = Math.max(level, ...board)
-    if (!result && life === 0) {
+    if (merged || mode === "breakthrough") level = Math.max(level, ...board)
+    if (mode === "endless" && board.every(value => value === 10))
+        result = "full"
+    else if (!result && life === 0)
         result = "lost"
+
+    if (mode === "endless" && result)
+        score += board.reduce((sum, tile) => sum + tile, 0)
+
+    if (mode === "classic" && result === "lost")
         score = 0
-    }
+
     return { board: board, life: life, score: score, steps: state.steps + 1,
-             level: level, result: result }
+             level: level, result: result, mode: mode }
 }

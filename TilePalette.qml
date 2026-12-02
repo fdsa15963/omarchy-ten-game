@@ -37,7 +37,6 @@ Item {
         const chosen = [fills[9]]
         let budget = 4000
 
-        // Backtrack when an early choice leaves no distinct color for a later tile.
         function assign(index) {
             if (index === 9) return true
             if (--budget < 0) return false
@@ -58,8 +57,13 @@ Item {
         return [...fills.slice(0, 3), ...chosen.slice(1), chosen[0]]
     }
 
-    function swatch(value) {
-        return value < 1 ? "transparent" : fills[value - 1]
+    readonly property var tierHues: [0.54, 0.78, 0.12, 0.96, 0.43, 0.04]
+
+    function swatch(value, breakthrough) {
+        if (value < 1) return "transparent"
+        if (!breakthrough || value < 10) return fills[value - 1]
+        const tier = Math.floor((value - 10) / 5)
+        return Qt.hsla(tierHues[tier % tierHues.length], 0.76, 0.42 + (value % 5) * 0.065, 1)
     }
 
     function blend(hue, strength) {

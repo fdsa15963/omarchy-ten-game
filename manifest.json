@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "id": "io.github.fdsa15963.ten-game",
   "name": "Ten Game",
-  "version": "1.1.12",
+  "version": "1.1.13",
   "author": "MRXL",
-  "description": "Merge connected numbers to reach 10.",
+  "description": "Merge connected numbers across Classic, Endless, and Breakthrough modes.",
   "kinds": ["bar-widget"],
   "entryPoints": {"barWidget": "BarWidget.qml"},
   "barWidget": {
